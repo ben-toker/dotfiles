@@ -7,26 +7,8 @@ return {
     local s = ls.snippet
     local t = ls.text_node
     local i = ls.insert_node
-    local i = ls.insert_node
     local f = ls.function_node
 
-
-  local function gen_bipartite(args)
-    local m = tonumber(args[1][1]) or 1
-    local n = tonumber(args[2][1]) or 1
-    
-    local v_list = {}
-    local w_list = {}
-    
-    for j = 1, m do table.insert(v_list, "v_" .. j) end
-    for j = 1, n do table.insert(w_list, "u_" .. j) end
-    
-    local v_str = "{" .. table.concat(v_list, ", ") .. "}"
-    local w_str = "{" .. table.concat(w_list, ", ") .. "}"
-    
-    -- Returns the vertex lists for the subgraph and the connection line
-    return v_str .. " -- " .. w_str .. ";"
-end
 
 
     -- Add your graph and math snippets here

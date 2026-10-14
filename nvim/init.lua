@@ -18,7 +18,6 @@ vim.opt.rtp:prepend(lazypath)
 require("lazy").setup("j.plugins")
 
 vim.o.background = "dark" -- or "light" for light mode
---vim.cmd([[colorscheme gruvbox-material]])
 vim.cmd([[colorscheme monokai-pro]])
 
 vim.opt.termguicolors = true
@@ -75,10 +74,7 @@ vim.api.nvim_create_autocmd("FileType", {
     end)
   end,
 })
--- diagnostics
-vim.keymap.set('n', '[d', vim.diagnostic.goto_prev, { desc = 'Prev diagnostic' })
-vim.keymap.set('n', ']d', vim.diagnostic.goto_next, { desc = 'Next diagnostic' })
-
+-- diagnostics ([d / ]d to jump between them are Neovim defaults)
 vim.diagnostic.config({
   virtual_text = true,
   underline = false,

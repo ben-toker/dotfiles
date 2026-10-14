@@ -46,8 +46,6 @@ return {
     return {
       Normal = { bg = "#191919" },
       NormalNC = { bg = "#191919" },
-      NormalFloat = { bg = "#191919" },
-      FloatBorder = { bg = "#191919" },
       SignColumn = { bg = "#191919" },
       EndOfBuffer = { bg = "#191919" },
       NvimTreeNormal = { bg = "#191919" },

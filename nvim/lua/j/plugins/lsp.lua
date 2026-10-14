@@ -1,21 +1,7 @@
 return {
   {
-    'VonHeikemen/lsp-zero.nvim',
-    branch = 'v3.x',
-    lazy = true,
-    config = false,
-    init = function()
-      -- Disable automatic setup, we are doing it manually
-      vim.g.lsp_zero_extend_cmp = 0
-      vim.g.lsp_zero_extend_lspconfig = 0
-    end,
-  },
-  {
     'williamboman/mason.nvim',
     lazy = false,
-    opts = {
-      auto_install = true,
-    },
     config = true,
   },
 
@@ -36,17 +22,32 @@ return {
       {'L3MON4D3/LuaSnip'},
     },
     config = function()
-      -- Configure the autocompletion settings
-      local lsp_zero = require('lsp-zero')
-      lsp_zero.extend_cmp()
-
       local cmp = require('cmp')
-      local cmp_action = lsp_zero.cmp_action()
+      local luasnip = require('luasnip')
 
       require("luasnip.loaders.from_vscode").lazy_load()
 
+      -- jump between snippet placeholders, or fall back to the key's normal behavior
+      local function snippet_jump(dir)
+        return cmp.mapping(function(fallback)
+          if luasnip.jumpable(dir) then
+            luasnip.jump(dir)
+          else
+            fallback()
+          end
+        end, {'i', 's'})
+      end
+
       cmp.setup({
-        formatting = lsp_zero.cmp_format({details = true}),
+        formatting = {
+          fields = {'abbr', 'kind', 'menu'},
+          -- label each suggestion with where it came from, e.g. "[LSP]"
+          format = function(entry, item)
+            local label = entry.source.name == 'nvim_lsp' and '[LSP]' or ('[' .. entry.source.name .. ']')
+            item.menu = item.menu and (label .. ' ' .. item.menu) or label
+            return item
+          end,
+        },
         sources = {
           {name = 'nvim_lsp'},
           {name = 'luasnip'},
@@ -56,12 +57,12 @@ return {
           ['<C-Space>'] = cmp.mapping.complete(),
           ['<C-u>'] = cmp.mapping.scroll_docs(-4),
           ['<C-d>'] = cmp.mapping.scroll_docs(4),
-          ['<C-f>'] = cmp_action.luasnip_jump_forward(),
-          ['<C-b>'] = cmp_action.luasnip_jump_backward(),
+          ['<C-f>'] = snippet_jump(1),
+          ['<C-b>'] = snippet_jump(-1),
         }),
         snippet = {
           expand = function(args)
-            require('luasnip').lsp_expand(args.body)
+            luasnip.lsp_expand(args.body)
           end,
         },
       })
@@ -78,13 +79,24 @@ return {
       {'williamboman/mason-lspconfig.nvim'},
     },
     config = function()
-      -- LSP configuration
-      local lsp_zero = require('lsp-zero')
+      -- LSP keymaps (K, [d, ]d and the gr* family are already Neovim defaults)
+      vim.api.nvim_create_autocmd('LspAttach', {
+        callback = function(event)
+          local map = function(mode, lhs, rhs, desc)
+            vim.keymap.set(mode, lhs, rhs, {buffer = event.buf, desc = desc})
+          end
 
-      lsp_zero.on_attach(function(client, bufnr)
-        -- Default keybindings for LSP
-        lsp_zero.default_keymaps({buffer = bufnr})
-      end)
+          map('n', 'gd', vim.lsp.buf.definition, 'Go to definition')
+          map('n', 'gD', vim.lsp.buf.declaration, 'Go to declaration')
+          map('n', 'gi', vim.lsp.buf.implementation, 'Go to implementation')
+          map('n', 'go', vim.lsp.buf.type_definition, 'Go to type definition')
+          map('n', 'gr', vim.lsp.buf.references, 'Go to reference')
+          map('n', 'gs', vim.lsp.buf.signature_help, 'Show function signature')
+          map('n', '<F2>', vim.lsp.buf.rename, 'Rename symbol')
+          map({'n', 'x'}, '<F3>', function() vim.lsp.buf.format({async = true}) end, 'Format')
+          map({'n', 'x'}, '<F4>', vim.lsp.buf.code_action, 'Execute code action')
+        end,
+      })
 
       -- Advertise nvim-cmp's completion capabilities to every server
       vim.lsp.config('*', {
@@ -92,7 +104,18 @@ return {
       })
 
       -- Per-server settings (merged on top of nvim-lspconfig's defaults)
-      vim.lsp.config('lua_ls', lsp_zero.nvim_lua_ls())
+      vim.lsp.config('lua_ls', {
+        settings = {
+          Lua = {
+            runtime = { version = 'LuaJIT' },
+            diagnostics = { globals = {'vim'} },
+            workspace = {
+              checkThirdParty = false,
+              library = { vim.env.VIMRUNTIME .. '/lua' },
+            },
+          },
+        },
+      })
 
       vim.lsp.config('rust_analyzer', {
         settings = {
@@ -114,4 +137,3 @@ return {
     end
   },
 }
-
