@@ -1,4 +1,6 @@
 sudo yabai --load-sa
+# Dock restarts unload the scripting addition, so reload it
+yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa"
 
 # Create spaces if they don't exist (e.g., ensure 5 spaces exist)
 desired_spaces=5
@@ -21,9 +23,6 @@ yabai -m config focus_follows_mouse autofocus
 
 # Mouse follows focus (the opposite of focus follows mouse)
 yabai -m config mouse_follows_focus on
-
-# hyprland feel
-yabai -m config space_wrap on
 
 #top padding
 ~/.config/scripts/displayresize.sh
@@ -53,15 +52,9 @@ yabai -m rule --add app="^Finder$" manage=off
 #c
 #
 #
-# ensure 5 spaces exist globally
-for i in {1..5}; do
-    yabai -m space --create $i 2>/dev/null
-done
-
 # Signal to refresh simplebar on space changes
 yabai -m signal --add event=space_changed action="osascript -e 'tell application \"simplebar\" to refresh'"
 yabai -m signal --add event=display_changed action="osascript -e 'tell application \"simplebar\" to refresh'"
-#sudo yabai --load-sa
 
 # Ensure spaces 1-5 are assigned to the MacBook (Display 1)
 yabai -m space 1 --display 1
