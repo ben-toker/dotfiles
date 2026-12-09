@@ -41,6 +41,9 @@ vim.api.nvim_set_keymap('n', '<leader>e', ':NvimTreeToggle<CR>', { noremap = tru
 -- terminal-mode escape so window-nav keys work from a :terminal buffer
 vim.keymap.set('t', '<C-\\><C-n>', [[<C-\><C-n>]])
 
+-- copy everything
+vim.keymap.set("n", "<leader>ya", ":%y+<CR>", { desc = "Copy whole file to clipboard" })
+
 -- auto-enter insert mode when focusing a terminal window
 vim.api.nvim_create_autocmd({ 'TermOpen', 'BufWinEnter', 'WinEnter' }, {
   pattern = 'term://*',
@@ -88,7 +91,7 @@ vim.diagnostic.config({
 local function style_floats()
   vim.api.nvim_set_hl(0, 'NormalFloat', { bg = '#3a3741' })
   vim.api.nvim_set_hl(0, 'FloatBorder', { bg = '#3a3741', fg = '#a9a1b3' })
-  vim.api.nvim_set_hl(0, 'FloatTitle',  { bg = '#3a3741', fg = '#ffd866' })
+  vim.api.nvim_set_hl(0, 'FloatTitle', { bg = '#3a3741', fg = '#ffd866' })
 end
 style_floats()
 vim.api.nvim_create_autocmd('ColorScheme', { callback = style_floats })
